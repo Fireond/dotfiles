@@ -43,6 +43,17 @@
       ]
     }
   },
+  "custom/monitor-volume": {
+    "format": " {text}",
+    "exec": "python3 ~/.config/waybar/monitor-volume.py",
+    "on-scroll-up": "python3 ~/.config/waybar/monitor-volume.py +",
+    "on-scroll-down": "python3 ~/.config/waybar/monitor-volume.py -",
+    "tooltip-format": "P275MV PLUS speaker volume: {text}\nScroll to adjust",
+    "hide-empty-text": true,
+    "exec-on-event": false,
+    "interval": 15,
+    "signal": 21
+  },
   "wireplumber": {
     "format": "{icon} {volume}",
     "format-muted": "婢 {volume}",

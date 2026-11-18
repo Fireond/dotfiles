@@ -77,7 +77,11 @@
       // "10": ""
     },
     "all-outputs": false,
-    "disable-click": false
+    "disable-click": false,
+    "workspace-taskbar": {
+      "enable": true,
+      "icon-size": 40
+    }
   },
   "niri/window": {
     "format": " {app_id}",

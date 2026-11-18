@@ -27,6 +27,11 @@
 /*     animation: ws_normal 20s ease-in-out 1; */
 }
 
+/* Restore the GTK text-button width and center icons in Niri's workspace labels. */
+#workspaces button.niri-workspace > box > label {
+    min-width: 32px;
+}
+
 #workspaces button.active {
     background: transparent;
     color: @primary;
@@ -34,11 +39,72 @@
 /*     transition: all 0.2s cubic-bezier(.55,-0.68,.48,1.682); */
 }
 
-#workspaces button:hover {
+#workspaces > button:hover {
     background: transparent;
     color: @tertiary;
 /*     animation: ws_hover 20s ease-in-out 1; */
 /*     transition: all 0.3s cubic-bezier(.55,-0.68,.48,1.682); */
+}
+
+/* Niri taskbar: short separators and a full-width active workspace highlight. */
+#workspaces .niri-workspace {
+    transition: none;
+    border-radius: 0;
+    min-width: 15px;
+    padding: 0 5px;
+}
+
+#workspaces button.niri-workspace.active {
+    background-color: alpha(@primary, 0.38);
+}
+
+#workspaces .niri-workspace + .niri-workspace {
+    background-image: linear-gradient(alpha(@on_background, 0.40),
+                                      alpha(@on_background, 0.40));
+    background-size: 1px 13px;
+    background-position: left center;
+    background-repeat: no-repeat;
+}
+
+#workspaces .niri-workspace.empty > box {
+    background-image: radial-gradient(circle closest-side,
+        alpha(@on_background, 0.55) 70%, transparent 100%);
+    background-size: 5px 5px;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#workspaces .niri-workspace.empty.active > box {
+    background-image: radial-gradient(circle closest-side,
+        @primary 70%, transparent 100%);
+}
+
+#workspaces .niri-workspace .niri-taskbar-btn {
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+    padding: 0 3px;
+    border-radius: 0;
+    font-size: 13px;
+}
+
+#workspaces .niri-workspace .niri-taskbar-btn.focused {
+    background-image: radial-gradient(circle closest-side,
+        @on_background 72%, transparent 100%);
+    background-size: 3px 3px;
+    background-position: center 96%;
+    background-repeat: no-repeat;
+}
+
+#workspaces .niri-workspace .niri-taskbar-btn:hover {
+    background-color: alpha(@tertiary, 0.24);
+}
+
+/* Render a 40px bitmap at 20 logical pixels on the 2× displays. */
+#workspaces .niri-workspace .niri-taskbar-btn image {
+    min-height: 0;
+    margin: -10px;
+    -gtk-icon-transform: scale(0.5);
 }
 
 #custom-archicon,
@@ -54,6 +120,7 @@
 #clock,
 #network,
 #pulseaudio,
+#custom-monitor-volume,
 #wireplumber,
 #custom-power,
 #tray,
@@ -80,8 +147,7 @@
 }
 #workspaces {
     font-size: 18px;
-    border-radius: 10px 0px 0px 10px;
-    border-radius:10px;
+    border-radius: 10px;
     margin-left: 12px;
     margin-right: 12px;
     padding-left: 12px;
@@ -121,6 +187,10 @@
   color: @on_background;
   border-radius: 10px 0px 0px 10px;
   padding-left: 15px;
+}
+#custom-monitor-volume {
+  font-size: 16px;
+  color: @on_background;
 }
 #wireplumber {
   font-size: 16px;

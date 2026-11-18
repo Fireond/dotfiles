@@ -1,7 +1,13 @@
 set selection-clipboard clipboard
 set selection-notification false
+set open-link-confirm false
 map D set "first-page-column 1:1"
 map <C-d> set "first-page-column 1:2"
+
+map [normal] p toggle_presentation
+map [presentation] p toggle_presentation
+map [presentation] j navigate next
+map [presentation] k navigate previous
 
 map <Button8> jumplist backward
 map <Button9> jumplist forward

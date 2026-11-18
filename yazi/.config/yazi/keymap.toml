@@ -14,7 +14,7 @@ prepend_keymap=[
 	{ on = [ "g", "c" ], run = "cd ~/Documents/sync-server/c/" },
 	{ on = [ "g", "o" ], run = "cd ~/Documents/sync-server/Others/" },
 	{ on = [ "g", "p" ], run = "cd ~/Documents/sync-server/Latex/pdfs/" },
-	{ on = [ "g", "S" ], run = "cd ~/Documents/deng_server/" },
+	{ on = [ "g", "S" ], run = "cd ~/Documents/servers/" },
 	{ on = [ "g", "s" ], run = "cd ~/Documents/sync-server/" },
 	{ on = [ "g", "T" ], run = "cd /home/fireond/.local/share/Trash/" },
 	{ on = [ "g", "C" ], run = "cd ~/Documents/Codes/" },

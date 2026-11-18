@@ -14,6 +14,9 @@ return {
       }
       opts.servers = {
         texlab = {
+          handlers = {
+            ["textDocument/publishDiagnostics"] = require("util.texlab_diagnostics").handler,
+          },
           settings = {
             texlab = {
               diagnostics = { ignoredPatterns = { "^Overfull", "^Underfull" } },

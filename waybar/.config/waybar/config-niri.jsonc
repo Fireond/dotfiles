@@ -29,6 +29,7 @@
   "modules-right": [
     "tray",
     "pulseaudio",
+    "custom/monitor-volume",
     "network",
     "bluetooth",
     "memory",
