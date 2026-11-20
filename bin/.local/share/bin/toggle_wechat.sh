@@ -67,12 +67,53 @@ fi
 
 window_id="$(jq -r '.id' <<<"$window")"
 if [[ "$(jq -r '.workspace_id' <<<"$window")" != "$workspace_id" ]]; then
-  # Addressing the workspace by ID also handles a window on another monitor.
-  # Do not follow it to its old workspace before moving it.
-  jq -cn --argjson window "$window_id" --argjson workspace "$workspace_id" '
-    {Action: {MoveWindowToWorkspace: {
-      window_id: $window, reference: {Id: $workspace}, focus: false
-    }}}
-  ' | niri msg --json raw-request >/dev/null || fail "无法将微信移动到当前工作区"
+  command -v python3 >/dev/null 2>&1 || fail "缺少命令：python3"
+
+  # The socket accepts workspace IDs on niri 26.04 even without the
+  # raw-request CLI subcommand. IDs also work for unnamed and remote workspaces.
+  move_error="$(python3 - "$window_id" "$workspace_id" 2>&1 <<'PY'
+import json
+import os
+import socket
+import sys
+
+window_id, workspace_id = map(int, sys.argv[1:])
+request = {"Action": {"MoveWindowToWorkspace": {
+    "window_id": window_id,
+    "reference": {"Id": workspace_id},
+    "focus": False,
+}}}
+
+try:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(3)
+        connection.connect(os.environ["NIRI_SOCKET"])
+        connection.sendall((json.dumps(request) + "\n").encode())
+        with connection.makefile("rb") as response:
+            line = response.readline()
+    if not line:
+        sys.exit("niri 未返回响应")
+    reply = json.loads(line)
+except (OSError, ValueError, KeyError) as error:
+    sys.exit(str(error))
+
+if reply != {"Ok": "Handled"}:
+    sys.exit(str(reply.get("Err", reply)))
+PY
+)" || fail "无法将微信移动到当前工作区：$move_error"
+
+  # Handled means niri processed the request. Check where the window landed
+  # before focusing it, since a missing destination can make the move a no-op.
+  moved=false
+  for ((attempt = 0; attempt < 10; attempt++)); do
+    windows="$(niri msg --json windows)" || fail "无法确认微信所在工作区"
+    if jq -e --argjson window "$window_id" --argjson workspace "$workspace_id" \
+      'any(.[]; .id == $window and .workspace_id == $workspace)' <<<"$windows" >/dev/null; then
+      moved=true
+      break
+    fi
+    sleep 0.05
+  done
+  [[ "$moved" == true ]] || fail "微信未到达目标工作区，请重试"
 fi
 niri msg action focus-window --id "$window_id" >/dev/null || fail "无法聚焦微信窗口"
