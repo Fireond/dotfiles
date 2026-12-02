@@ -53,7 +53,7 @@ prepend_rules = [
   { url = "*.xls", use = "wps" },
   { url = "*.xlsx", use = "wps" },
   { mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", use = "wps" },
-  { mime = "image/*", use = ["open", "qimgv", "reveal"] },
+  { mime = "image/*", use = ["qimgv", "open", "reveal"] },
 ]
 
 [plugin]

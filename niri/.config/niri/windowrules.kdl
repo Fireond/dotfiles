@@ -3,6 +3,10 @@ window-rule {
     open-floating true
 }
 window-rule {
+    match app-id="^com.tencent.wechatappex$"
+    open-floating true
+}
+window-rule {
     match app-id="^__main__.py$"
     open-floating true
 }

@@ -608,6 +608,7 @@ binds {
 
     Print { screenshot; }
     F1 { screenshot; }
+    Shift+F1 { screenshot-screen; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 

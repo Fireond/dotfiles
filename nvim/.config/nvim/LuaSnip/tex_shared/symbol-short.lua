@@ -247,9 +247,6 @@ return {
   s({ trig = "hbar", wordTrig = false, snippetType = "autosnippet", priority = 1500 }, {
     t("\\hbar"),
   }, { condition = tex.in_mathzone }),
-  s({ trig = "ns", wordTrig = false, snippetType = "autosnippet" }, {
-    t("\\unlhd"),
-  }, { condition = tex.in_mathzone }),
   s({ trig = "eqv", wordTrig = false, snippetType = "autosnippet" }, {
     t("\\equiv"),
   }, { condition = tex.in_mathzone }),

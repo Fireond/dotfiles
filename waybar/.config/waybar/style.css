@@ -124,6 +124,7 @@
 #wireplumber,
 #custom-power,
 #tray,
+#custom-dnd,
 #window,
 #workspaces {
     background: alpha(@background, 0.7);
@@ -218,6 +219,18 @@
   padding-left: 15px;
   padding-right: 15px;
   margin-right: 10px;
+}
+
+#custom-dnd {
+  font-size: 16px;
+  color: @on_background;
+  border-radius: 10px;
+  padding: 0 10px;
+}
+
+#custom-dnd.active {
+  background: @primary_container;
+  color: @on_primary_container;
 }
 
 #battery {

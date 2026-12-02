@@ -70,5 +70,12 @@
     "format": "󰆊",
     "tooltip-format": "waypaper",
     "on-click": "waypaper"
+  },
+  "custom/dnd": {
+    "exec": "sh ~/.config/waybar/dnd-status.sh",
+    "interval": 2,
+    "signal": 22,
+    "exec-on-event": false,
+    "on-click": "dunstctl set-paused toggle && systemctl --user kill --kill-whom=main --signal=SIGRTMIN+22 waybar.service"
   }
 }
