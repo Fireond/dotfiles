@@ -3,4 +3,6 @@ vim.wo.foldmethod = "expr"
 vim.opt.expandtab = false
 vim.opt.softtabstop = 0
 
-vim.treesitter.language.register("latex", "tikz")
+if require("config.profile") == "desktop" then
+  vim.treesitter.language.register("latex", "tikz")
+end

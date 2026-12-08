@@ -1,32 +1,7 @@
 return {
+  { "nvim-neo-tree/neo-tree.nvim", enabled = false },
   {
-    "nvim-neo-tree/neo-tree.nvim",
-    enabled = false,
-    lazy = true,
-    opts = {
-      filesystem = {
-        window = {
-          mappings = {
-            ["o"] = "system_open",
-          },
-        },
-        commands = {
-          system_open = function(state)
-            local node = state.tree:get_node()
-            local path = node:get_id()
-            vim.api.nvim_command("silent !open -g " .. path)
-          end,
-        },
-      },
-    },
-  },
-  {
-    "nvim-mini/mini.nvim",
-    -- opts = {
-    --   options = {
-    --     use_as_default_explorer = true,
-    --   },
-    -- },
+    "nvim-mini/mini.files",
     keys = {
       {
         "<leader>e",

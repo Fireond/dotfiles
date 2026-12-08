@@ -1,44 +1,14 @@
--- Autocmds are automatically loaded on the VeryLazy event
--- Default autocmds that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
--- Add any additional autocmds here
-
--- Returning focus to Neovim after inverse search
--- vim.cmd([[
--- function! s:TexFocusVim() abort
---   " Replace `TERMINAL` with the name of your terminal application
---   " Example: execute "!open -a iTerm"
---   " Example: execute "!open -a Alacritty"
---   silent execute "!open -a Alacritty"
---   redraw!
--- endfunction
--- augroup vimtex_event_focus
---   au!
---   au User VimtexEventViewReverse call s:TexFocusVim()
--- augroup END
--- ]])
--- vim.cmd([[
--- function! s:TexFocusVim() abort
---   " Replace `TERMINAL` with the name of your terminal application
---   " Example: execute "!open -a iTerm"
---   " Example: execute "!open -a Alacritty"
---   silent execute "!open -a kitty"
---   redraw!
--- endfunction
--- augroup vimtex_event_focus
---   au!
---   au User VimtexEventViewReverse call s:TexFocusVim()
--- augroup END
--- ]])
-
 local autocmd = vim.api.nvim_create_autocmd
 
 -- Don't auto commenting new lines
 autocmd("BufEnter", {
-  pattern = "",
-  command = "set fo-=c fo-=r fo-=o",
+  group = vim.api.nvim_create_augroup("no_comment_continuation", { clear = true }),
+  callback = function()
+    vim.opt_local.formatoptions:remove({ "c", "r", "o" })
+  end,
 })
 -- close some filetypes with <q>
-vim.api.nvim_create_autocmd("FileType", {
+autocmd("FileType", {
   group = vim.api.nvim_create_augroup("close_with_q", { clear = true }),
   pattern = {
     "terminal",
@@ -50,7 +20,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- reload colorscheme for matugen
-vim.api.nvim_create_autocmd("Signal", {
+autocmd("Signal", {
   pattern = "SIGUSR1",
   callback = function()
     vim.cmd("Lazy reload catppuccin")
@@ -59,21 +29,17 @@ vim.api.nvim_create_autocmd("Signal", {
   end,
 })
 
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    local opts = { buffer = args.buf, silent = true }
-    vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-  end,
-})
-
--- auto save for md files
-vim.api.nvim_create_autocmd({ "InsertLeave", "BufLeave", "FocusLost" }, {
+-- Save the buffer that triggered the event without running format-on-save.
+autocmd({ "InsertLeave", "BufLeave", "FocusLost" }, {
+  group = vim.api.nvim_create_augroup("markdown_autosave", { clear = true }),
   pattern = "*.md",
   callback = function(args)
     local buf = args.buf
-    if vim.bo[buf].buftype == "" and vim.bo[buf].modified then
-      vim.cmd("silent noautocmd write")
+    local opts = vim.bo[buf]
+    if opts.buftype == "" and opts.modified and not opts.readonly then
+      vim.api.nvim_buf_call(buf, function()
+        vim.cmd("silent noautocmd write")
+      end)
     end
   end,
 })

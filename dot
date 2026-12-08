@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  printf '%s\n' 'Usage: ./dot bootstrap HOST [--profile server] [REVISION]' \
+    '       ./dot sync HOST [REVISION]' \
+    'Installs user-space tools and deploys committed Neovim configuration. REVISION defaults to HEAD.'
+}
+
+fail() {
+  printf 'dot: %s\n' "$*" >&2
+  exit 1
+}
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+  usage
+  exit
+fi
+if (( $# < 2 )); then
+  usage >&2
+  exit 2
+fi
+
+action=$1
+target=$2
+shift 2
+[[ $action == bootstrap || $action == sync ]] || fail "Unknown action: $action"
+[[ -n $target && $target != -* ]] || fail 'Give an SSH host or alias.'
+if [[ ${1:-} == --profile ]]; then
+  [[ $action == bootstrap && ${2:-} == server ]] || fail 'Bootstrap supports the server profile.'
+  shift 2
+fi
+(( $# <= 1 )) || fail 'Give at most one Git revision.'
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+revision=$(git -C "$repo" rev-parse --verify --end-of-options "${1:-HEAD}^{commit}") ||
+  fail 'Could not resolve the requested Git revision.'
+worker_path=deploy/nvim-server.sh
+if ! worker=$(git -C "$repo" show "$revision:$worker_path" 2>/dev/null); then
+  fail 'This commit has no deployment script. Commit the Neovim configuration and deployment files first.'
+fi
+
+paths=(nvim/.config/nvim deploy/nvim-check.lua)
+for file in deploy/server-tools.sh deploy/server-tools.txt deploy/server-command.sh; do
+  if git -C "$repo" cat-file -e "$revision:$file" 2>/dev/null; then
+    paths+=("$file")
+  fi
+done
+
+# ssh runs the command through the remote login shell. Quote the worker as one argument.
+quoted_worker="'${worker//\'/\'\\\'\'}'"
+git -C "$repo" archive "$revision" -- "${paths[@]}" |
+  ssh -T -- "$target" "bash -c $quoted_worker nvim-deploy $action $revision"

@@ -1,15 +1,14 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+local desktop = require("config.profile") == "desktop"
 
 local function map(mode, lhs, rhs, opts)
   local keys = require("lazy.core.handler").handlers.keys
   ---@cast keys LazyKeysHandler
-  -- do not create the keymap if a lazy keys handler exists
-  if not keys.active[keys.parse({ lhs, mode = mode }).id] then
-    opts = opts or {}
-    opts.silent = opts.silent ~= false
-    vim.keymap.set(mode, lhs, rhs, opts)
+  opts = opts or {}
+  opts.silent = opts.silent ~= false
+  for _, m in ipairs(type(mode) == "table" and mode or { mode }) do
+    if not keys.active[keys.parse(lhs, m).id] then
+      vim.keymap.set(m, lhs, rhs, opts)
+    end
   end
 end
 
@@ -38,35 +37,46 @@ map("n", "<Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease window widt
 map("n", "<Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
 
 -- go to files
-map("n", "<leader>go", "<cmd>e ~/.config/nvim/lua/config/options.lua<cr>", { desc = "Go to options config" })
-map("n", "<leader>gk", "<cmd>e ~/.config/nvim/lua/config/keymaps.lua<cr>", { desc = "Go to keymaps config" })
-map("n", "<leader>ga", "<cmd>e ~/.config/nvim/lua/config/autocmds.lua<cr>", { desc = "Go to autocmds config" })
--- map("n", "<leader>gu", "<cmd>e ~/.config/nvim/lua/util/latex.lua<cr>", { desc = "Go to util config" })
-map("n", "<leader>gl", "<cmd>e ~/Documents/Latex/preamble.tex<cr>", { desc = "Go to latex.nvim config" })
-map("n", "<leader>gt", "<cmd>e ~/Documents/Latex/note_template.tex<cr>", { desc = "Go to latex template" })
-map("n", "<leader>gi", "<cmd>e ~/Documents/Latex/latexindent.yaml<cr>", { desc = "Go to latexindent" })
+map("n", "<leader>go", function()
+  vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config") .. "/lua/config/options.lua"))
+end, { desc = "Go to options config" })
+map("n", "<leader>gk", function()
+  vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config") .. "/lua/config/keymaps.lua"))
+end, { desc = "Go to keymaps config" })
+map("n", "<leader>ga", function()
+  vim.cmd.edit(vim.fn.fnameescape(vim.fn.stdpath("config") .. "/lua/config/autocmds.lua"))
+end, { desc = "Go to autocmds config" })
+if desktop then
+  map("n", "<leader>gl", "<cmd>e ~/Documents/Latex/preamble.tex<cr>", { desc = "Go to latex.nvim config" })
+  map("n", "<leader>gt", "<cmd>e ~/Documents/Latex/note_template.tex<cr>", { desc = "Go to latex template" })
+  map("n", "<leader>gi", "<cmd>e ~/Documents/Latex/latexindent.yaml<cr>", { desc = "Go to latexindent" })
+end
+
 map("n", "<leader>gs", function()
   require("luasnip.loaders").edit_snippet_files({})
 end, { desc = "Go to luasnip config" })
 
 map({ "n", "t" }, "<leader>fd", function()
-  Snacks.picker.files({ cwd = vim.fn.expand("~/.dotfiles"), hidden = true })
+  local cwd = desktop and vim.fn.expand("~/.dotfiles") or vim.fn.stdpath("config")
+  Snacks.picker.files({ cwd = cwd, hidden = true })
 end, { desc = "Find Dotfiles" })
 map({ "n", "t" }, "<leader>fh", function()
   Snacks.picker.files({ cwd = vim.fn.expand("~"), hidden = true })
 end, { desc = "Find home file" })
 map({ "n" }, "<leader>fp", function()
-  Snacks.picker.files({ cwd = vim.fn.expand("~/.config/nvim/lua/plugins"), hidden = true })
+  Snacks.picker.files({ cwd = vim.fn.stdpath("config") .. "/lua/plugins", hidden = true })
 end, { desc = "Find plugins config" })
 map({ "n" }, "<leader>fu", function()
-  Snacks.picker.files({ cwd = vim.fn.expand("~/.dotfiles/nvim/.config/nvim/lua/util"), hidden = true })
+  Snacks.picker.files({ cwd = vim.fn.stdpath("config") .. "/lua/util", hidden = true })
 end, { desc = "Find util config" })
 map("n", "<leader>gL", function()
-  require("mini.files").open(vim.fn.expand("~/.local/share/nvim/lazy/LazyVim/lua/lazyvim/"), true)
+  require("mini.files").open(require("lazy.core.config").plugins.LazyVim.dir .. "/lua/lazyvim", true)
 end, { desc = "Go to lazyvim config" })
-map("n", "<leader>gn", function()
-  require("mini.files").open(vim.fn.expand("~/Documents/Obsidian-Vault/"), true)
-end, { desc = "Go to Obsidian Vault" })
+if desktop then
+  map("n", "<leader>gn", function()
+    require("mini.files").open(require("config.paths").obsidian_vault, true)
+  end, { desc = "Go to Obsidian Vault" })
+end
 
 -- Spell check
 map("i", "<C-d>", "<C-g>u<Esc>[s1z=`]a<C-g>u", { desc = "Check spell" })
@@ -84,99 +94,58 @@ map({ "n", "v" }, "<leader>a", "ggVG", { desc = "Select all" })
 map("n", "<leader>+", "<C-a>", { desc = "Increase number" })
 map("n", "<leader>-", "<C-x>", { desc = "Decrease number" })
 
--- note
-map("n", "<leader>n", "", { desc = "+note/obsidian" })
-map("n", "<leader>nO", function()
-  local ft = vim.bo.filetype
-  if ft == "markdown" then
-    require("util.obsidian").open_sources_from_frontmatter()
-  else
-    vim.notify("Not a md file!", vim.log.levels.ERROR)
-  end
-end, { desc = "Open Sources" })
-map("x", "<leader>nz", function()
-  require("util.zotero").open_zotero_pdf_from_visual()
-end, { desc = "Open Zotero PDF from selected citekey" })
-map("n", "<leader>nZ", function()
-  local ft = vim.bo.filetype
-  if ft == "markdown" then
-    require("util.zhihu").convert()
-  else
-    vim.notify("Not a md file!", vim.log.levels.ERROR)
-    return nil
-  end
-end, { desc = "Convert To Zhihu" })
--- map("n", "<leader>nc", function()
---   local ft = vim.bo.filetype
---   if ft == "markdown" then
---     require("util.obsidian").vault_commit_push()
---   else
---     vim.notify("Not a md file!", vim.log.levels.ERROR)
---     return nil
---   end
--- end, { desc = "Vault commit push" })
--- map("n", "<leader>np", function()
---   local ft = vim.bo.filetype
---   if ft == "markdown" then
---     require("util.obsidian").vault_pull()
---   else
---     vim.notify("Not a md file!", vim.log.levels.ERROR)
---     return nil
---   end
--- end, { desc = "Vault pull" })
+if desktop then
+  -- note
+  map("n", "<leader>n", "", { desc = "+note/obsidian" })
+  map("n", "<leader>nO", function()
+    local ft = vim.bo.filetype
+    if ft == "markdown" then
+      require("util.obsidian").open_sources_from_frontmatter()
+    else
+      vim.notify("Not a md file!", vim.log.levels.ERROR)
+    end
+  end, { desc = "Open Sources" })
+  map("x", "<leader>nz", function()
+    require("util.zotero").open_zotero_pdf_from_visual()
+  end, { desc = "Open Zotero PDF from selected citekey" })
+  map("n", "<leader>nZ", function()
+    local ft = vim.bo.filetype
+    if ft == "markdown" then
+      require("util.zhihu").convert()
+    else
+      vim.notify("Not a md file!", vim.log.levels.ERROR)
+      return nil
+    end
+  end, { desc = "Convert To Zhihu" })
+end
 
 map("n", "<leader>N", function()
   Snacks.notifier.show_history()
 end, { desc = "Notification History" })
 
-function _G.toggle_callout()
-  -- 获取选区的开始和结束行
-  local start_line = vim.fn.line("'<")
-  local end_line = vim.fn.line("'>")
-  -- 确保 start_line <= end_line
-  if start_line > end_line then
-    start_line, end_line = end_line, start_line
+map("x", "<leader>e", function()
+  local anchor, cursor = vim.fn.line("v"), vim.fn.line(".")
+  local first, last = math.min(anchor, cursor) - 1, math.max(anchor, cursor)
+  local lines = vim.api.nvim_buf_get_lines(0, first, last, false)
+  for index, line in ipairs(lines) do
+    lines[index] = vim.startswith(line, ">") and line:sub(2) or ">" .. line
   end
+  vim.api.nvim_buf_set_lines(0, first, last, false, lines)
+  vim.cmd.normal({ args = { "\27" }, bang = true })
+end, { desc = "Toggle Callout" })
 
-  for lnum = start_line, end_line do
-    -- 转换为 0-based
-    local row = lnum - 1
-    -- 获取行内容
-    local lines = vim.api.nvim_buf_get_lines(0, row, row + 1, false)
-    if #lines == 0 then
-      goto continue
-    end
-    local line = lines[1]
-
-    -- 判断行首是否为 '>'
-    local new_line
-    if line:sub(1, 1) == ">" then
-      new_line = line:sub(2)
-    else
-      new_line = ">" .. line
-    end
-
-    -- 更新行内容
-    vim.api.nvim_buf_set_lines(0, row, row + 1, false, { new_line })
-    ::continue::
-  end
-  -- -- 退出可视模式（可选）
-  -- vim.cmd([[normal! gv]])
+if desktop then
+  vim.keymap.set("x", "<leader>ng", function()
+    require("util.tikzcd2svg").convert_visual()
+  end, { silent = true, desc = "tikzcd -> svg" })
+  vim.keymap.set("n", "<leader>ng", function()
+    require("util.tikzcd2svg").convert_clipboard()
+  end, { silent = true, desc = "tikzcd clipboard -> svg" })
 end
 
-map("x", "<leader>e", ":<C-U>lua _G.toggle_callout()<CR><esc>", { desc = "Toggle Callout" })
-
-vim.keymap.set("x", "<leader>ng", function()
-  require("util.tikzcd2svg").convert_visual()
-end, { silent = true, desc = "tikzcd -> svg" })
-vim.keymap.set("n", "<leader>ng", function()
-  require("util.tikzcd2svg").convert_clipboard()
-end, { silent = true, desc = "tikzcd clipboard -> svg" })
-
 -- Disable default keymaps
-local del = vim.keymap.del
-del("n", "<leader>bb")
-del("n", "<leader>wd")
-del("n", "<leader>l")
-del("n", "<leader>ft")
-del("n", "<leader>fT")
+for _, lhs in ipairs({ "<leader>bb", "<leader>wd", "<leader>l", "<leader>ft", "<leader>fT" }) do
+  if vim.fn.maparg(lhs, "n") ~= "" then
+    vim.keymap.del("n", lhs)
+  end
+end

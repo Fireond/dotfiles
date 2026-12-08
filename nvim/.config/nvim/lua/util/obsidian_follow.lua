@@ -1,5 +1,5 @@
 vim.notify("obsidian_follow loaded")
-local vault_root = vim.fs.normalize(vim.fn.expand("~/Documents/sync-server/Obsidian-Vault"))
+local vault_root = require("config.paths").obsidian_vault
 local follow_url = "http://127.0.0.1:27135/follow"
 
 local uv = vim.uv or vim.loop

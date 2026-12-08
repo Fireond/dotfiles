@@ -4,43 +4,37 @@ sort_reverse = true
 show_hidden = true
 linemode = "size_and_mtime"
 
-
 [preview]
 max_width = 1000
 max_height = 2000
 
 [opener]
 play = [
-	{ run = 'mpv %s', orphan = true, for = "unix" },
+  { run = "mpv %s", orphan = true, for = "unix" },
 ]
 edit = [
-	{ run = 'auto_padding_nvim.sh %s', desc = "nvim", block = true, for = "unix" },
-]
-sioyek = [
-  { run = 'nohup sioyek %s > /dev/null 2>&1 &', desc = "sioyek", orphan = true, for = "unix" },
+  { run = "auto_padding_nvim.sh %s", desc = "nvim", block = true, for = "unix" },
 ]
 zathura = [
-  { run = 'nohup zathura %s > /dev/null 2>&1 &', desc = "zathura", orphan = true, for = "linux" },
+  { run = "zathura %s", desc = "zathura", orphan = true, for = "linux" },
 ]
 qimgv = [
-  { run = 'nohup qimgv %s > /dev/null 2>&1 &', desc = "qimgv", orphan = true, for = "linux" },
+  { run = "qimgv %s", desc = "qimgv", orphan = true, for = "linux" },
 ]
 inkscape = [
-  { run = 'nohup inkscape %s > /dev/null 2>&1 &', desc = "inkscape", orphan = true, for = "linux" },
+  { run = "inkscape %s", desc = "inkscape", orphan = true, for = "linux" },
 ]
-# wps = [
-#   { run = 'env XMODIFIERS="@im=fcitx" QT_IM_MODULE="fcitx5" /usr/bin/wps %s', orphan = false, desc = "wps", for = "linux" },
-# ]
+# WPS expects relative paths. Start each file from its own directory.
 wps = [
   { run = """bash -c '
-      set -e
-      for f in "$@"; do
-        d="$(dirname "$f")"
-        b="$(basename "$f")"
-        # 进到文件所在目录，用相对路径调用 wps（规避绝对路径 bug）
-        ( cd "$d" && exec env XMODIFIERS="@im=fcitx" QT_IM_MODULE="fcitx5" /usr/bin/wps "./$b" ) &
-      done
-    ' _ %s""", desc = "WPS (debug foreground)", orphan = true, block  = false, for = "unix" }
+    for file in "$@"; do
+      (
+        cd -- "$(dirname -- "$file")" || exit
+        exec env XMODIFIERS="@im=fcitx" QT_IM_MODULE="fcitx5" /usr/bin/wps "./$(basename -- "$file")"
+      ) &
+    done
+    wait
+  ' _ %s""", desc = "WPS", orphan = true, for = "unix" },
 ]
 
 [open]
@@ -48,10 +42,7 @@ prepend_rules = [
   { url = "*.pdf", use = "zathura" },
   { url = "*.tex", use = "edit" },
   { url = "*.svg", use = "inkscape" },
-  { url = "*.doc", use = "wps" },
-  { url = "*.docx", use = "wps" },
-  { url = "*.xls", use = "wps" },
-  { url = "*.xlsx", use = "wps" },
+  { url = "*.{doc,docx,xls,xlsx}", use = "wps" },
   { mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", use = "wps" },
   { mime = "image/*", use = ["qimgv", "open", "reveal"] },
 ]

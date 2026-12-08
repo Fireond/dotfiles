@@ -8,8 +8,6 @@ return {
           priority = 200,
           hl = "SnacksIndentChunk", ---@type string|string[] hl group for chunk scopes
           char = {
-            -- corner_top = "┌",
-            -- corner_bottom = "└",
             corner_top = "╭",
             corner_bottom = "╰",
             horizontal = "─",
@@ -25,7 +23,6 @@ return {
           keys = {
             { icon = " ", key = "f", desc = "Find File", action = ":lua Snacks.dashboard.pick('files')" },
             { icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
-            -- { icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
             { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
             { icon = " ", key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
             { icon = " ", key = "d", desc = "Dotfiles", action = ":lua Snacks.picker.files({cwd = vim.fn.expand('~/.dotfiles'),hidden=true})" },
@@ -43,7 +40,6 @@ return {
 ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
         },
         sections = {
-          -- { section = "terminal", cmd = "fortune -s | cowsay", hl = "header", padding = 1, indent = 8 },
           { section = "header" },
           { title = "Projects", padding = 1 },
           { section = "projects", padding = 1, gap = 1 },
@@ -54,9 +50,6 @@ return {
       picker = {
         matcher = {
           frecency = true,
-        },
-        debug = {
-          scores = true,
         },
       },
     },

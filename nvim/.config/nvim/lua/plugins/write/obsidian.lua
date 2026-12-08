@@ -7,7 +7,7 @@ return {
     opts = {
       legacy_commands = false,
       workspaces = {
-        { name = "Root", path = vim.fn.expand("~/Documents/sync-server/Obsidian-Vault") },
+        { name = "Root", path = require("config.paths").obsidian_vault },
       },
       daily_notes = {
         folder = "01-dailies",
@@ -41,9 +41,6 @@ return {
           },
         },
         substitutions = {
-          -- yesterday = function()
-          --   return os.date("%Y-%m-%d", os.time() - 86400)
-          -- end,
           unfinished_todos = function()
             local todos = require("util.obsidian").get_unfinished_todos()
             if todos == "" then
@@ -95,23 +92,6 @@ return {
         end,
         desc = "Enable Obsidian follow",
       },
-    },
-  },
-  {
-    "oflisback/obsidian-bridge.nvim",
-    enabled = false,
-    commit = "079f788",
-    lazy = true,
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-    },
-    event = {
-      "BufReadPre *.md",
-      "BufNewFile *.md",
-    },
-    opts = {
-      scroll_sync = true,
-      warnings = true,
     },
   },
 }

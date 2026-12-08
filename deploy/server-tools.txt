@@ -1,0 +1,16 @@
+nvim=0.12.7
+yazi=26.9.1
+tmux
+zsh
+git
+curl
+ripgrep
+fd-find
+fzf
+nodejs=22
+python=3.12
+pip
+unzip
+tree-sitter-cli=0.27
+make
+c-compiler

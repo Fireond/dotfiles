@@ -1,40 +1,31 @@
 [mgr]
-prepend_keymap=[
-  { on = [ "g", "d" ], run = "cd ~/Downloads" },
-  { on = [ "g", "O" ], run = "cd ~/Documents/Others/" },
-  { on = [ "g", "b" ], run = "cd ~/Documents/Others/baoxiao/" },
-  { on = [ "g", "D" ], run = "cd ~/Documents/" },
-  { on = [ "g", "v" ], run = "cd ~/Videos/" },
-  { on = [ "g", "m" ], run = "cd ~/Music/" },
-  { on = [ "g", "P" ], run = "cd ~/Pictures/" },
-  { on = [ "g", "." ], run = "cd ~/.dotfiles" },
-  { on = [ "g", "," ], run = "cd ~/.config" },
-	{ on = [ "g", "/" ], run = "cd /" },
-	{ on = [ "g", "l" ], run = "cd ~/Documents/sync-server/Latex/" },
-	{ on = [ "g", "c" ], run = "cd ~/Documents/sync-server/c/" },
-	{ on = [ "g", "o" ], run = "cd ~/Documents/sync-server/Others/" },
-	# { on = [ "g", "p" ], run = "cd ~/Documents/sync-server/Latex/pdfs/" },
-	{ on = [ "g", "e" ], run = "cd ~/Documents/Claude/" },
-	{ on = [ "g", "S" ], run = "cd ~/Documents/servers/" },
-	{ on = [ "g", "s" ], run = "cd ~/Documents/sync-server/" },
-	{ on = [ "g", "C" ], run = "cd ~/Documents/Codes/" },
-	# { on = [ "g", "z" ], run = "cd ~/Documents/sync-server/zotero-files/" },
-	{ on = [ "g", "r" ], run = '''
-	shell 'ya pub dds-cd --str "$(git rev-parse --show-toplevel)"' --confirm
-''' },
+prepend_keymap = [
+  { on = ["g", "O"], run = "cd ~/Documents/Others/", desc = "Go to Documents/Others" },
+  { on = ["g", "b"], run = "cd ~/Documents/Others/baoxiao/", desc = "Go to baoxiao" },
+  { on = ["g", "D"], run = "cd ~/Documents/", desc = "Go to Documents" },
+  { on = ["g", "v"], run = "cd ~/Videos/", desc = "Go to Videos" },
+  { on = ["g", "m"], run = "cd ~/Music/", desc = "Go to Music" },
+  { on = ["g", "P"], run = "cd ~/Pictures/", desc = "Go to Pictures" },
+  { on = ["g", "."], run = "cd ~/.dotfiles", desc = "Go to dotfiles" },
+  { on = ["g", ","], run = "cd ~/.config", desc = "Go to ~/.config" },
+  { on = ["g", "/"], run = "cd /", desc = "Go to filesystem root" },
+  { on = ["g", "l"], run = "cd ~/Documents/sync-server/Latex/", desc = "Go to LaTeX files" },
+  { on = ["g", "c"], run = "cd ~/Documents/sync-server/c/", desc = "Go to sync-server/c" },
+  { on = ["g", "o"], run = "cd ~/Documents/sync-server/Others/", desc = "Go to sync-server/Others" },
+  { on = ["g", "e"], run = "cd ~/Documents/Claude/", desc = "Go to Claude" },
+  { on = ["g", "S"], run = "cd ~/Documents/servers/", desc = "Go to servers" },
+  { on = ["g", "s"], run = "cd ~/Documents/sync-server/", desc = "Go to sync-server" },
+  { on = ["g", "C"], run = "cd ~/Documents/Codes/", desc = "Go to Codes" },
+  { on = ["g", "r"], run = 'shell -- root=$(git rev-parse --show-toplevel) && ya emit cd "$root"', for = "unix", desc = "Go to Git root" },
 
-  { on = [ "T" ], run = "plugin toggle-pane max-preview" },
-  { on = [ "C" ], run = "plugin ouch 7z", desc = "Compression with ouch" },
-  { on = [ "l" ], run = "plugin smart-enter" },
-
-  { on = "o", run = "open --interactive" },
-  { on = "O", run = '''
-  shell 'qlmanage -p %s' --confirm
-''' },
-
-  # plugins
-	{ on = [ "s" ], run = "plugin fzf" },
-  { on = [ "<C-y>" ], run = "plugin wl-clipboard" },
-  { on = [ "M" ], run = "plugin mount" },
-  { on   = [ "c", "m" ], run  = "plugin chmod", desc = "Chmod on selected files" }
+  { on = "T", run = "plugin toggle-pane max-preview", desc = "Toggle maximized preview" },
+  { on = "C", run = "plugin ouch 7z", desc = "Compress to 7z" },
+  { on = "l", run = "plugin smart-enter", desc = "Enter directory or open hovered file" },
+  { on = "o", run = "open --interactive", desc = "Choose how to open" },
+  { on = "O", run = "open --interactive", for = "linux", desc = "Choose how to open" },
+  { on = "O", run = "shell -- qlmanage -p %s", for = "macos", desc = "Quick Look" },
+  { on = "s", run = "plugin fzf", desc = "Jump via fzf" },
+  { on = "<C-y>", run = "plugin wl-clipboard", desc = "Copy files to the Wayland clipboard" },
+  { on = "M", run = "plugin mount", desc = "Manage mounts" },
+  { on = ["c", "m"], run = "plugin chmod", desc = "Change permissions" },
 ]
