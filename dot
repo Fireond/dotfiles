@@ -5,12 +5,18 @@ usage() {
   printf '%s\n' 'Usage: ./dot bootstrap HOST [--profile server] [--local-download] [REVISION]' \
     '       ./dot sync HOST [--local-download] [REVISION]' \
     '       ./dot shell HOST [--local-download] [REVISION]' \
-    'Installs user-space tools and deploys committed Neovim and Zsh configuration. REVISION defaults to HEAD.' \
+    '       ./dot yazi HOST [--local-download] [REVISION]' \
+    '       ./dot tmux HOST [--local-download] [REVISION]' \
+    'Installs user-space tools and deploys committed Neovim, Zsh, Yazi, and tmux configuration. REVISION defaults to HEAD.' \
     'With --local-download, package downloads go through the local machine over SSH.'
 }
 
+progress() {
+  printf '[%s] dot: %s\n' "$(date +%H:%M:%S)" "$*" >&2
+}
+
 fail() {
-  printf 'dot: %s\n' "$*" >&2
+  progress "Error: $*"
   exit 1
 }
 
@@ -26,7 +32,7 @@ fi
 action=$1
 target=$2
 shift 2
-[[ $action == bootstrap || $action == sync || $action == shell ]] || fail "Unknown action: $action"
+[[ $action == bootstrap || $action == sync || $action == shell || $action == yazi || $action == tmux ]] || fail "Unknown action: $action"
 [[ -n $target && $target != -* ]] || fail 'Give an SSH host or alias.'
 if [[ ${1:-} == --profile ]]; then
   [[ $action == bootstrap && ${2:-} == server ]] || fail 'Bootstrap supports the server profile.'
@@ -39,28 +45,65 @@ if [[ ${1:-} == --local-download ]]; then
 fi
 (( $# <= 1 )) || fail 'Give at most one Git revision.'
 
+started=$SECONDS
+progress "Starting $action for $target."
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 revision=$(git -C "$repo" rev-parse --verify --end-of-options "${1:-HEAD}^{commit}") ||
   fail 'Could not resolve the requested Git revision.'
+progress "Using configuration commit ${revision:0:12}."
 quote_shell() {
   local value=$1
   printf "'%s'" "${value//\'/\'\\\'\'}"
 }
 
 deploy_archive() {
-  local remote_command=$1
-  shift
+  local component=$1
+  local remote_command=$2
+  shift 2
   local -a transport
+  local stage_started=$SECONDS status
+  local connected
+  connected=$(quote_shell "dot: SSH connected to $target. Starting $component deployment.")
+  remote_command="printf '%s\n' $connected >&2; exec $remote_command"
+
   if [[ $local_download == true ]]; then
     command -v python3 >/dev/null || fail '--local-download needs Python 3.8 or newer on the local machine.'
+    progress "Packing $component and starting SSH with local downloads."
     transport=(python3 "$repo/deploy/local-download.py" "$target" "$remote_command")
   else
+    progress "Packing $component and connecting to $target over SSH."
     transport=(ssh -T -- "$target" "$remote_command")
   fi
-  git -C "$repo" archive "$revision" -- "$@" | "${transport[@]}"
+
+  if git -C "$repo" archive "$revision" -- "$@" | "${transport[@]}"; then
+    progress "$component finished in $((SECONDS - stage_started))s."
+  else
+    status=$?
+    progress "$component failed on $target (exit $status, $((SECONDS - stage_started))s)."
+    return "$status"
+  fi
 }
 
-if [[ $action != shell ]]; then
+plugin_pins() {
+  local module_dir=$1
+  shift
+  local name module mode kind pin url
+  for name in "$@"; do
+    module="$module_dir/$name"
+    read -r mode kind pin _ <<< "$(git -C "$repo" ls-tree "$revision" -- "$module")"
+    [[ $mode == 160000 && $kind == commit ]] || fail "Missing plugin pin: $module"
+    url=$(git -C "$repo" config --blob "$revision:.gitmodules" --get "submodule.$module.url") ||
+      fail "Missing plugin URL: $module"
+    printf '%s %s %s\n' "$name" "$pin" "$url"
+  done
+}
+
+full_deploy=false
+if [[ $action == bootstrap || $action == sync ]]; then
+  full_deploy=true
+fi
+
+if [[ $full_deploy == true ]]; then
   if ! worker=$(git -C "$repo" show "$revision:deploy/nvim-server.sh" 2>/dev/null); then
     fail 'This commit has no deployment script. Commit the Neovim configuration and deployment files first.'
   fi
@@ -70,21 +113,42 @@ if [[ $action != shell ]]; then
       paths+=("$file")
     fi
   done
-  deploy_archive "bash -c $(quote_shell "$worker") nvim-deploy $action $revision" "${paths[@]}"
+  deploy_archive Neovim "bash -c $(quote_shell "$worker") nvim-deploy $action $revision" "${paths[@]}"
 fi
 
-if worker=$(git -C "$repo" show "$revision:deploy/zsh-server.sh" 2>/dev/null); then
-  pins=$(
-    for name in fast-syntax-highlighting fzf-tab zsh-autosuggestions zsh-completions zsh-vi-mode; do
-      path="zsh/.zsh/plugins/$name"
-      read -r mode kind pin _ <<< "$(git -C "$repo" ls-tree "$revision" -- "$path")"
-      [[ $mode == 160000 && $kind == commit ]] || fail "Missing Zsh plugin pin: $name"
-      url=$(git -C "$repo" config --blob "$revision:.gitmodules" --get "submodule.$path.url")
-      printf '%s %s %s\n' "$name" "$pin" "$url"
-    done
-  )
-  deploy_archive "bash -c $(quote_shell "$worker") zsh-deploy $(quote_shell "$pins")" \
-    zsh/.zsh/common.zsh zsh/.zsh/server.zsh starship/.config/starship.toml
-elif [[ $action == shell ]]; then
-  fail 'This commit has no server Zsh configuration. Commit the shell profile and deployment files first.'
+if [[ $full_deploy == true || $action == shell ]]; then
+  if worker=$(git -C "$repo" show "$revision:deploy/zsh-server.sh" 2>/dev/null); then
+    progress "Reading Zsh plugin pins."
+    pins=$(plugin_pins zsh/.zsh/plugins \
+      fast-syntax-highlighting fzf-tab zsh-autosuggestions zsh-completions zsh-vi-mode)
+    deploy_archive Zsh "bash -c $(quote_shell "$worker") zsh-deploy $(quote_shell "$pins")" \
+      zsh/.zsh/common.zsh zsh/.zsh/server.zsh starship/.config/starship.toml
+  elif [[ $action == shell ]]; then
+    fail 'This commit has no server Zsh configuration. Commit the shell profile and deployment files first.'
+  fi
 fi
+
+if [[ $full_deploy == true || $action == yazi ]]; then
+  if worker=$(git -C "$repo" show "$revision:deploy/yazi-server.sh" 2>/dev/null); then
+    yazi_path=yazi/.config/yazi
+    deploy_archive Yazi "bash -c $(quote_shell "$worker") yazi-deploy" \
+      "$yazi_path/server" "$yazi_path/init.lua" \
+      "$yazi_path/plugins/chmod.yazi" "$yazi_path/plugins/full-border.yazi" \
+      "$yazi_path/plugins/smart-enter.yazi" "$yazi_path/plugins/toggle-pane.yazi"
+  elif [[ $action == yazi ]]; then
+    fail 'This commit has no server Yazi configuration. Commit the Yazi profile and deployment files first.'
+  fi
+fi
+
+if [[ $full_deploy == true || $action == tmux ]]; then
+  if worker=$(git -C "$repo" show "$revision:deploy/tmux-server.sh" 2>/dev/null); then
+    progress "Reading tmux plugin pins."
+    pins=$(plugin_pins tmux/.tmux/plugins tmux-sensible catppuccin)
+    deploy_archive tmux "bash -c $(quote_shell "$worker") tmux-deploy $(quote_shell "$pins")" \
+      tmux/.tmux/common.conf tmux/.tmux/server.conf
+  elif [[ $action == tmux ]]; then
+    fail 'This commit has no server tmux configuration. Commit the tmux profile and deployment files first.'
+  fi
+fi
+
+progress "Finished $action for $target in $((SECONDS - started))s."

@@ -1,3 +1,8 @@
+local function progress(message)
+  io.stderr:write(os.date("[%H:%M:%S]"), " dot/nvim: ", message, "\n")
+  io.stderr:flush()
+end
+
 local function verify()
   assert(require("config.profile") == "server", "Expected the server profile")
   local config = require("lazy.core.config")
@@ -15,18 +20,26 @@ local function verify()
     end
   end
 
+  progress("Checking plugin versions against the server lockfile.")
   verify_plugins()
+  progress("Checking the Yazi integration.")
+  assert(vim.fn.executable("yazi") == 1 and vim.fn.executable("ya") == 1, "Yazi executables are missing")
+  assert(vim.fn["provider#clipboard#Executable"]() == "OSC 52", "The server clipboard provider is missing")
+  require("lazy").load({ plugins = { "yazi.nvim" } })
+  assert(vim.fn.exists(":Yazi") == 2, "The Yazi command was not registered")
   require("lazy").load({ plugins = { "mason.nvim" } })
   local installed = require("mason-registry").get_installed_package_names()
   local missing = vim.tbl_filter(function(tool)
     return not vim.tbl_contains(installed, tool)
   end, { "pyright", "ruff" })
   if #missing > 0 then
+    progress("Installing language tools with Mason: " .. table.concat(missing, ", "))
     vim.cmd.MasonInstall({ args = missing })
   end
 
   vim.fn.writefile({ "[project]", 'name = "dotfiles-check"', 'version = "0.0.0"' }, "pyproject.toml")
   vim.fn.writefile({ "value: int = 42" }, "dotfiles_check.py")
+  progress("Testing Pyright and Ruff in a Python buffer.")
   vim.cmd.edit("dotfiles_check.py")
   local buf = vim.api.nvim_get_current_buf()
   assert(vim.bo[buf].filetype == "python", "Python filetype did not load")
@@ -49,6 +62,7 @@ local function checked(fn)
 end
 
 checked(function()
+  progress("Starting Neovim and loading the server plugins.")
   dofile(vim.fn.stdpath("config") .. "/init.lua")
 end)
 vim.api.nvim_create_autocmd("VimEnter", {

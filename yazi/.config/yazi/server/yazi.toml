@@ -1,0 +1,19 @@
+[mgr]
+sort_by = "mtime"
+sort_reverse = true
+show_hidden = true
+linemode = "size_and_mtime"
+
+[preview]
+max_width = 1000
+max_height = 2000
+
+[opener]
+edit = [
+  { run = '"$HOME/.local/bin/nvim" -- %s', desc = "nvim", block = true, for = "unix" },
+]
+
+[open]
+prepend_rules = [
+  { url = "*.{ipynb,tex}", use = "edit" },
+]

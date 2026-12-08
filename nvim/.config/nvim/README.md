@@ -17,7 +17,9 @@ From the dotfiles checkout, commit the configuration and deployment scripts. Run
 
 Replace `lab` with your SSH host or alias. Either command accepts a Git revision
 after the host and optional profile flag. The default is the local `HEAD` commit.
-The scripts transfer the committed Neovim configuration over SSH.
+The scripts transfer the committed Neovim configuration over SSH. Progress
+messages on stderr identify the component and the current step. When using
+`--local-download`, the tunnel also reports its status every 15 seconds.
 
 If the server cannot download packages directly, add `--local-download`:
 
@@ -44,6 +46,17 @@ deployment. Use `./dot shell lab --local-download` for a Zsh-only update when
 your server needs downloads relayed. The managed profile is sourced at the
 end of the existing `~/.zshrc`, so host-specific setup such as Conda remains
 available. Start `zsh` from your login shell to use the profile.
+
+Bootstrap and sync also deploy the Yazi server profile. Use
+`./dot yazi lab --local-download` for a Yazi-only update. The server profile
+uses the managed Neovim to open editable files and includes the navigation
+plugins from the dotfiles checkout.
+
+Bootstrap and sync also deploy the shared tmux keys and the pinned
+Catppuccin and tmux-sensible plugins. Use `./dot tmux lab --local-download`
+for a tmux-only update. The worker validates the profile using an isolated
+tmux socket before adding its source line to the existing `~/.tmux.conf`.
+New tmux servers load the profile at startup.
 
 Bootstrap backs up existing configuration. Each update verifies the locked
 plugin versions and Python LSP against a staged release before switching the

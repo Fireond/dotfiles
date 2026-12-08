@@ -1,0 +1,13 @@
+[mgr]
+prepend_keymap = [
+  { on = ["g", "D"], run = "cd ~/Documents/", desc = "Go to Documents" },
+  { on = ["g", ","], run = "cd ~/.config", desc = "Go to ~/.config" },
+  { on = ["g", "/"], run = "cd /", desc = "Go to filesystem root" },
+  { on = ["g", "r"], run = 'shell -- root=$(git rev-parse --show-toplevel) && ya emit cd "$root"', for = "unix", desc = "Go to Git root" },
+
+  { on = "T", run = "plugin toggle-pane max-preview", desc = "Toggle maximized preview" },
+  { on = "l", run = "plugin smart-enter", desc = "Enter directory or open hovered file" },
+  { on = "o", run = "open --interactive", desc = "Choose how to open" },
+  { on = "s", run = "plugin fzf", desc = "Jump via fzf" },
+  { on = ["c", "m"], run = "plugin chmod", desc = "Change permissions" },
+]

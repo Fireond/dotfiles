@@ -32,6 +32,22 @@ PACKAGE_DOMAINS = (
 )
 
 
+def progress(message):
+    print(f"[{time.strftime('%H:%M:%S')}] dot/ssh: {message}", file=sys.stderr, flush=True)
+
+
+def watch_downloads(server, stop, target):
+    previous = 0
+    while not stop.wait(15):
+        with server.stats_lock:
+            downloaded = server.download_bytes
+        if downloaded > previous:
+            progress(f"{target}: {downloaded / (1024 * 1024):.1f} MiB relayed so far.")
+        else:
+            progress(f"{target}: deployment still running. No new package traffic in the last 15s.")
+        previous = downloaded
+
+
 def proxy_auth(user, password):
     value = f"{user}:{password}".encode()
     return "Basic " + base64.b64encode(value).decode()
@@ -137,12 +153,18 @@ def run(target, remote_script):
             server.download_bytes = 0
             threading.Thread(target=server.serve_forever, daemon=True).start()
             ssh.extend(["-S", control, "-o", "ConnectTimeout=8"])
-            subprocess.run(
-                [*ssh, "-M", "-o", "ControlPersist=no", "-Nf", "--", target],
-                stdin=subprocess.DEVNULL,
-                check=True,
-            )
+            progress(f"Opening SSH connection to {target}.")
             try:
+                subprocess.run(
+                    [*ssh, "-M", "-o", "ControlPersist=no", "-Nf", "--", target],
+                    stdin=subprocess.DEVNULL,
+                    check=True,
+                )
+            except subprocess.CalledProcessError as exc:
+                progress(f"Could not establish the SSH connection to {target} (exit {exc.returncode}).")
+                return exc.returncode
+            try:
+                progress(f"SSH connected to {target}. Requesting the package-download tunnel.")
                 port = subprocess.check_output(
                     [*ssh, "-O", "forward", "-R", f"127.0.0.1:0:127.0.0.1:{server.server_port}", "--", target],
                     stdin=subprocess.DEVNULL, text=True,
@@ -166,20 +188,31 @@ def run(target, remote_script):
                     "unset dot_proxy_token proxy git_count; "
                 )
                 remote = "bash -c " + shlex.quote(setup + remote_script)
-                print("dot: routing package downloads through this machine", file=sys.stderr, flush=True)
-                with subprocess.Popen([*ssh, "-T", "--", target, remote], stdin=subprocess.PIPE, bufsize=0) as process:
-                    try:
-                        process.stdin.write((server.token + "\n").encode())
-                        shutil.copyfileobj(sys.stdin.buffer, process.stdin)
-                    except BrokenPipeError:
-                        pass
-                    finally:
-                        process.stdin.close()
-                    result = process.wait()
+                progress(f"Tunnel ready. Sending the archive to {target} and relaying package downloads.")
+                stop = threading.Event()
+                watcher = threading.Thread(target=watch_downloads, args=(server, stop, target), daemon=True)
+                watcher.start()
+                try:
+                    with subprocess.Popen(
+                        [*ssh, "-T", "--", target, remote], stdin=subprocess.PIPE, bufsize=0
+                    ) as process:
+                        try:
+                            process.stdin.write((server.token + "\n").encode())
+                            shutil.copyfileobj(sys.stdin.buffer, process.stdin)
+                        except BrokenPipeError:
+                            pass
+                        finally:
+                            process.stdin.close()
+                        result = process.wait()
+                finally:
+                    stop.set()
+                    watcher.join()
                 elapsed = time.monotonic() - started
-                print(f"dot: transferred {server.download_bytes / (1024 * 1024):.1f} MiB through the tunnel "
-                      f"in {elapsed:.0f} seconds", file=sys.stderr, flush=True)
+                progress(f"Relayed {server.download_bytes / (1024 * 1024):.1f} MiB in {elapsed:.0f}s.")
                 return result
+            except subprocess.CalledProcessError as exc:
+                progress(f"Could not establish the package-download tunnel (exit {exc.returncode}).")
+                return exc.returncode
             finally:
                 subprocess.run(
                     [*ssh, "-O", "exit", "--", target],

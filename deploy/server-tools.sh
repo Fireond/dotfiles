@@ -2,8 +2,8 @@
 
 install_server_tools() {
   local manifest=$1
-  local platform expected compiler manager download checksum directory
-  local -a packages
+  local platform expected compiler manager download checksum directory status
+  local -a packages fetch
 
   case "$(uname -m)" in
     x86_64)
@@ -27,27 +27,38 @@ install_server_tools() {
   toolchain="$directory"
 
   if [[ -f $directory/.ready ]]; then
+    progress "Reusing the installed toolchain."
     return
   fi
 
   if [[ ! -x $manager ]]; then
     local url="https://github.com/mamba-org/micromamba-releases/releases/download/$version/micromamba-$platform"
+    record_lock_owner "downloading Micromamba"
+    progress "Downloading Micromamba $version for $platform (up to 4m)."
     download="$stage/micromamba"
     if command -v curl >/dev/null; then
-      curl --fail --location --silent --show-error --retry 3 --connect-timeout 15 --max-time 180 \
-        --output "$download" "$url"
+      fetch=(curl --fail --location --silent --show-error --retry 3 --connect-timeout 15 --max-time 180
+        --output "$download" "$url")
     elif command -v wget >/dev/null; then
-      wget --https-only --timeout=30 --tries=3 --output-document="$download" "$url"
+      fetch=(wget --https-only --timeout=30 --tries=3 --output-document="$download" "$url")
     else
       fail 'The server needs curl or wget to download Micromamba.'
     fi
+    # The worker owns the deployment lock. A downloader must not inherit it.
+    timeout --kill-after=5s 240s "${fetch[@]}" 9>&- || {
+      status=$?
+      progress "Micromamba download stopped (exit $status)."
+      return "$status"
+    }
+    progress "Checking the Micromamba download checksum."
     printf '%s  %s\n' "$expected" "$download" | sha256sum --check --status ||
       fail 'The Micromamba download failed the SHA-256 check.'
     chmod u+x -- "$download"
     mv -T -- "$download" "$manager"
   fi
 
-  printf 'Installing user-space tools in %s\n' "$directory"
+  record_lock_owner "installing user-space tools"
+  progress "Installing user-space tools with Micromamba. The first install can take a few minutes."
   mapfile -t packages < "$manifest"
   mkdir -p -- "$store/toolchains"
   # A Conda environment contains absolute paths and must be installed in its final directory.
@@ -72,6 +83,7 @@ install_server_tools() {
     ln -s -- ../launch "$directory/commands/$tool"
   done
 
+  progress "Checking the installed programs."
   "$directory/commands/nvim" --headless -u NONE -i NONE \
     '+lua if vim.fn.has("nvim-0.12") ~= 1 or not jit then vim.cmd.cquit() end' +qa
   TERM=xterm-256color "$directory/commands/yazi" --version

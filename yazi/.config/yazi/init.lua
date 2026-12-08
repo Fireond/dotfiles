@@ -1,5 +1,8 @@
 require("full-border"):setup()
-require("starship"):setup()
+local has_starship, starship = pcall(require, "starship")
+if has_starship then
+	starship:setup()
+end
 
 function Linemode:size_and_mtime()
 	local time = math.floor(self._file.cha.mtime or 0)
