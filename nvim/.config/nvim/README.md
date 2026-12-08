@@ -19,16 +19,31 @@ Replace `lab` with your SSH host or alias. Either command accepts a Git revision
 after the host and optional profile flag. The default is the local `HEAD` commit.
 The scripts transfer the committed Neovim configuration over SSH.
 
+If the server cannot download packages directly, add `--local-download`:
+
+```sh
+./dot bootstrap lab --profile server --local-download
+./dot sync lab --local-download
+```
+
+This uses Python 3.8 or newer on the local machine and a temporary SSH reverse
+forward. The local machine connects to the package sources, passing HTTPS
+through to the server for its normal certificate checks.
+
 On Linux x86_64 and ARM64, the scripts install Neovim, Yazi, tmux, Zsh and
 their tools in your user data directory. The server needs standard Linux
 utilities, including `tar`, `flock`, `timeout`, and `sha256sum`, plus curl or wget
-and access to GitHub and conda-forge. The bootstrap also installs missing
-Pyright and Ruff through Mason.
+and a route to GitHub and conda-forge through either direct access or
+`--local-download`. The bootstrap installs missing Pyright and Ruff through Mason.
 
 Commands are linked into `~/.local/bin`. If a command already exists there,
-deployment keeps it and prints the path to the managed command. Use a shell
-with `~/.local/bin` on its `PATH`. Server configuration deployment covers
-Neovim, and Yazi, tmux, and Zsh are available as programs.
+deployment keeps it and prints the path to the managed command. Use a shell with `~/.local/bin` on its `PATH`.
+
+Bootstrap and sync also install the shared Zsh profile after the Neovim
+deployment. Use `./dot shell lab --local-download` for a Zsh-only update when
+your server needs downloads relayed. The managed profile is sourced at the
+end of the existing `~/.zshrc`, so host-specific setup such as Conda remains
+available. Start `zsh` from your login shell to use the profile.
 
 Bootstrap backs up existing configuration. Each update verifies the locked
 plugin versions and Python LSP against a staged release before switching the

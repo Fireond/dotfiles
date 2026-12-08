@@ -1,30 +1,5 @@
-# save history
-HISTFILE=~/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
-setopt appendhistory
-
-# disable beep
-unsetopt BEEP
-
-### --- Plugins --- ###
-export ZSH=$HOME/.zsh
-autoload -U compinit; compinit
-source $ZSH/plugins/fzf-tab/fzf-tab.plugin.zsh
-source $ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-source $ZSH/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-source $ZSH/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh
-fpath=($ZSH/plugins/zsh-completions/src $fpath)
-
-function a() {
-	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-	yazi "$@" --cwd-file="$tmp"
-	if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-		builtin cd -- "$cwd"
-	fi
-	rm -f -- "$tmp"
-}
-
+export ZSH="$HOME/.zsh"
+source "$ZSH/common.zsh"
 
 ### --- Alias --- ###
 if [[ "$OSTYPE" == "darwin"* ]]; then
@@ -85,42 +60,15 @@ elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
   alias stop='~/.local/bin/fleetop/fleetop-linux-amd64 --config /home/fireond/.local/bin/fleetop/hosts.json'
 fi
 
-alias c='clear'
 alias b='btop'
 alias v='~/.local/share/bin/auto_padding_nvim.sh'
 alias nvim='~/.local/share/bin/auto_padding_nvim.sh'
 alias vobs='~/.local/share/bin/auto_padding_nvim_obsidian.sh'
 alias nv='nohup neovide &> /dev/null &'
-alias t='tmux'
-alias vi='nvim'
-alias vf='nvim $(fzf)'
 alias m='musicfox'
 
-alias ..='cd ..'
-alias .2='cd ../..'
-alias .3='cd ../../..'
-alias .4='cd ../../../..'
-alias .5='cd ../../../../..'
-
-alias gcl='git clone'
-alias gs='git status'
-alias ga='git add'
-alias gaa='git add --all'
-alias gc='git commit'
-alias gac='git commit -am'
-alias gps='git push'
-alias gpl='git pull'
-alias upd='git pull; git add --all; git commit -m "update"; git push'
-alias gitlog='git log --all --graph --pretty=format:"%Cred%h%Creset %C(bold blue)%an%Creset %s %Cgreen(%cr) %Creset" --abbrev-commit'
-alias gsi='git submodule init'
-alias gsu='git submodule update --recursive --remote'
 alias lg='lazygit'
 alias sd='ssh deng'
-
-alias szsh='source ~/.zshrc'
-alias czsh='nvim ~/.zshrc'
-alias cbash='nvim ~/.bashrc'
-alias sbash='source ~/.bashrc'
 
 alias ica='ipython --profile=calculate'
 alias pdf="fd --type f --extension pdf . ~ | fzf | xargs -r -I {} sh -c 'nohup zathura \"{}\" &> /dev/null &'"
