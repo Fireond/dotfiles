@@ -14,4 +14,7 @@ case "$program" in
     export PATH="$prefix/deps:$PATH:$prefix/bin"
     ;;
 esac
+if [[ $program == yazi ]]; then
+  export DOTFILES_YAZI_PYTHON="$prefix/bin/python3"
+fi
 exec "$prefix/bin/$program" "$@"

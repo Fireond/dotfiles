@@ -55,10 +55,11 @@ import tomllib
 
 profile = Path(sys.argv[1])
 with (profile / "yazi.toml").open("rb") as config:
-    tomllib.load(config)
+    previewers = tomllib.load(config).get("plugin", {}).get("prepend_previewers", [])
 with (profile / "keymap.toml").open("rb") as keymap:
     keys = tomllib.load(keymap)["mgr"]["prepend_keymap"]
 used = {"full-border"}
+used.update(previewer["run"].split()[0] for previewer in previewers)
 for key in keys:
     command = key["run"].split()
     if command[0] == "plugin" and command[1] != "fzf":

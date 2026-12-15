@@ -3,6 +3,11 @@ typeset -g ZSH="${${(%):-%x}:A:h}"
 typeset -U path
 path=("$HOME/.local/bin" "$ZSH/tools/bin" $path)
 
+# Older tmux panes can still advertise the eight-color screen entry.
+if [[ -n $TMUX && $TERM == screen ]] && command infocmp tmux-256color >/dev/null 2>&1; then
+  export TERM=tmux-256color
+fi
+
 source "$ZSH/common.zsh"
 
 alias v='nvim'

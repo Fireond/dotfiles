@@ -92,3 +92,7 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
 fi
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/fireond/.local/bin:$PATH"

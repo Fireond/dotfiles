@@ -1,5 +1,6 @@
 nvim=0.12.7
 yazi=26.9.1
+chafa>=1.16
 tmux
 zsh
 git
@@ -9,6 +10,7 @@ fd-find
 fzf
 nodejs=22
 python=3.12
+pillow
 pip
 unzip
 tree-sitter-cli=0.27

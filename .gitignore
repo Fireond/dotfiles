@@ -2,6 +2,7 @@
 *.log
 */cache/*
 yazi/.config/yazi/plugins/*
+!yazi/.config/yazi/plugins/server-image.yazi/
 hyprland/.config/hypr/local.conf
 bin/.local/share/bin/bin.local.sh
 niri/.config/niri/local.kdl

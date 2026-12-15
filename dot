@@ -134,6 +134,7 @@ if [[ $full_deploy == true || $action == yazi ]]; then
     deploy_archive Yazi "bash -c $(quote_shell "$worker") yazi-deploy" \
       "$yazi_path/server" "$yazi_path/init.lua" \
       "$yazi_path/plugins/chmod.yazi" "$yazi_path/plugins/full-border.yazi" \
+      "$yazi_path/plugins/server-image.yazi" \
       "$yazi_path/plugins/smart-enter.yazi" "$yazi_path/plugins/toggle-pane.yazi"
   elif [[ $action == yazi ]]; then
     fail 'This commit has no server Yazi configuration. Commit the Yazi profile and deployment files first.'

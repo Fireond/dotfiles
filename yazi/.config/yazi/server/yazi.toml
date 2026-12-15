@@ -17,3 +17,8 @@ edit = [
 prepend_rules = [
   { url = "*.{ipynb,tex}", use = "edit" },
 ]
+
+[plugin]
+prepend_previewers = [
+  { mime = "image/{png,jpeg,gif,webp,bmp,tiff}", run = "server-image" },
+]
