@@ -99,3 +99,8 @@ window-rule {
     default-column-width { proportion 0.70; }
     default-window-height { proportion 0.75; }
 }
+
+window-rule {
+    match app-id=r#"^dev\.fireond\.translator$"#
+    open-floating true
+}

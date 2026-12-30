@@ -39,6 +39,7 @@ binds {
     // WeChat: hide to tray, or bring the main window to this workspace.
     Ctrl+Alt+W repeat=false { spawn-sh "~/.local/share/bin/toggle_wechat.sh"; }
     Mod+I { spawn-sh "~/.dotfiles/bin/.local/share/bin/quick_latex.sh"; }
+    Mod+D { spawn "/home/fireond/.local/bin/translator" "--smart-toggle"; }
 
     // -----------------------------
     // Screenshot / recording
