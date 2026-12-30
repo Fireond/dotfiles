@@ -48,6 +48,17 @@
 "notchMode" = "off"
 "yOffset" = 0.0
 
+[["monitorBarOverrides"]]
+"id" = "E3E89BFA-D469-5BE3-9EBD-5BADABCCEE98"
+"monitorName" = "EPSON PJ"
+"monitorDisplayUUID" = "32EF4273-5D00-43FD-B5FC-679768E42E0E"
+"monitorDisplayId" = 2
+"xOffset" = 0.0
+"position" = "overlappingMenuBar"
+"reserveLayoutSpace" = false
+"notchMode" = "off"
+"yOffset" = 0.0
+
 ["appearance"]
 "mode" = "automatic"
 
@@ -1060,9 +1071,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "B94EE1B8-8E58-5EF1-85AE-5DBA40D1386E"
@@ -1074,9 +1085,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "B1CE0DEB-8372-5DD1-8ACC-CB0F8FCCE11F"
@@ -1088,9 +1099,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "444AFE09-ACA2-5BA9-A77F-A803B9D967F1"
@@ -1102,9 +1113,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "1BFBBCA1-93A9-5BCA-9C28-46A909F25C5C"
@@ -1116,9 +1127,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "B7394681-0196-503D-B183-BD5B19B1A76F"
@@ -1130,9 +1141,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "F2359C69-7E8F-514C-BA1C-D4942CD63A5E"
@@ -1144,9 +1155,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "1FE16B85-13A3-548D-BFA2-4F29DE2EC454"
@@ -1158,9 +1169,9 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
 
 [["workspaces"]]
 "id" = "4AF9C906-232C-592E-9F24-1838DA33FFA0"
@@ -1172,6 +1183,6 @@
 "type" = "specificDisplay"
 
 ["workspaces"."monitorAssignment"."output"]
-"name" = "P275MV PLUS"
-"displayUUID" = "7B4E6EDD-D372-477B-8A88-09D69E5B3A3B"
-"displayId" = 2
+"name" = "Built-in Retina Display"
+"displayUUID" = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
+"displayId" = 1
