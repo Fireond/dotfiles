@@ -17,7 +17,7 @@ Win+Escape 暂停或恢复本次快捷键。原生 Command 快捷键保留；锁
 
 回滚先预览：`bin/rollback.py --backup <manifest.json 所在目录>`。加 `--apply` 才执行；它会先保留当前配置，再恢复原入口和此前运行的 skhd、SketchyBar。应用安装、Homebrew 升级和 Zotero 数据不会自动回退。
 
-三指左划对应一次 Win+L，右划对应一次 Win+H，上划对应一次 Win+J，下划对应一次 Win+K；系统桌面用四指左右划，Mission Control 用四指上划。设置、验证边界和回退方法见 `docs/三指切列.md`。
+四指左划对应一次 Win+L，右划对应一次 Win+H，上划对应一次 Win+J，下划对应一次 Win+K。三指留给应用。详见 `docs/三指切列.md`。
 
 外接 R75Pro 的物理 Win 是独立 Mod；内置键盘按位置对应：Control 是 Ctrl，Option 是 Win/Mod，Command 是 Alt。左右 Option 和左右 Command 对称。两种键盘的物理 Ctrl 在普通应用发送 Command，kitty 内保持 Control。内置 Command+C/V 对应外接 Alt+C/V。Alt 留给应用，kitty 的 Alt+C/V 和其他 Alt 标签/窗格键恢复 Linux 源配置；Win+V 打开 Skim，Win+C 居中。滚轮使用 Win 层，Win+Escape 暂停或恢复。没有使用四键 Hyper 作为基础修饰键。
 

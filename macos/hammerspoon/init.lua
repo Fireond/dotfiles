@@ -128,16 +128,19 @@ M.escape=hs.hotkey.bind(mod,'escape',function()
   helper({'hotkeys',M.enabled and 'true' or 'false'})
   hs.alert.show(M.enabled and 'niri 快捷键已启用' or 'niri 快捷键已暂停；Win+Esc 恢复')
 end)
--- F18 is only a held-state signal from Karabiner, never an app shortcut.
-M.winDown=false
+-- Karabiner 15.3 exports the same held state used by the Win keyboard shortcuts.
+-- Read it for each input so a missed F18 release cannot leave scrolling in Win mode.
+local karabinerState='/Library/Application Support/org.pqrs/tmp/karabiner_grabber_manipulator_environment.json'
+local function winIsDown()
+  local state=hs.json.read(karabinerState)
+  return type(state)=='table' and type(state.variables)=='table' and state.variables.niri_mac_win==1
+end
+-- Keep the internal F18 key out of applications.
 M.winSignal=hs.eventtap.new({hs.eventtap.event.types.keyDown,hs.eventtap.event.types.keyUp},function(e)
-  if e:getKeyCode()~=hs.keycodes.map.f18 then return false end
-  M.winDown=e:getType()==hs.eventtap.event.types.keyDown
-  return true
+  return e:getKeyCode()==hs.keycodes.map.f18
 end)
 if hs.accessibilityState() then M.winSignal:start() end
 local function resetMod()
-  M.winDown=false
   run('/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli',
     {'--set-variables','{"niri_mac_win":0}'},nil,true)
 end
@@ -145,10 +148,10 @@ resetMod()
 local lastScroll=0
 M.scroll=hs.eventtap.new({hs.eventtap.event.types.scrollWheel},function(e)
   local f=e:getFlags()
-  if not M.enabled or not M.winDown or f.alt or (f.ctrl and f.cmd) or hs.eventtap.isSecureInputEnabled() then return false end
+  if not M.enabled or f.alt or (f.ctrl and f.cmd) or hs.eventtap.isSecureInputEnabled() then return false end
   local props=hs.eventtap.event.properties
   -- Only discrete mouse wheel ticks; normal trackpad scroll stays with the app.
-  if e:getProperty(props.scrollWheelEventIsContinuous)==1 then return false end
+  if e:getProperty(props.scrollWheelEventIsContinuous)==1 or not winIsDown() then return false end
   local y=e:getProperty(props.scrollWheelEventDeltaAxis1)
   local x=e:getProperty(props.scrollWheelEventDeltaAxis2)
   if y==0 and x==0 then return false end
@@ -164,36 +167,36 @@ M.scroll=hs.eventtap.new({hs.eventtap.event.types.scrollWheel},function(e)
   return true
 end)
 if hs.accessibilityState() then M.scroll:start() end
--- Three-finger swipes match Win+H/J/K/L once per contact sequence.
--- macOS Spaces and Mission Control use four fingers.
-M.threeFinger=dofile(root..'/hammerspoon/three-finger-swipe.lua')(function(direction)
+-- Four-finger swipes match Win+H/J/K/L once per contact sequence.
+-- Leave three fingers free for browser navigation.
+M.fourFinger=dofile(root..'/hammerspoon/four-finger-swipe.lua')(function(direction)
   local args=(direction=='up' or direction=='down')
     and {'focus-window-or-workspace-'..direction} or {'focus',direction}
   command(args,function(code,out,err)
     local ok,result=pcall(hs.json.decode,out)
-    M.threeFinger.lastCommand={direction=direction,exitCode=code,
+    M.fourFinger.lastCommand={direction=direction,exitCode=code,
       resultCode=ok and result.code or nil,time=hs.timer.secondsSinceEpoch()}
     if code~=0 and not (ok and result.code=='no_change') then
-      log.e('Three-finger focus failed: '..(err~='' and err or out))
-      hs.alert.show('OmniWM 三指导航失败，请检查是否正在运行')
+      log.e('Four-finger focus failed: '..(err~='' and err or out))
+      hs.alert.show('OmniWM 四指导航失败，请检查是否正在运行')
     end
   end,true)
 end)
-M.threeFingerTap=hs.eventtap.new({hs.eventtap.event.types.gesture,hs.eventtap.event.types.scrollWheel},function(e)
+M.fourFingerTap=hs.eventtap.new({hs.eventtap.event.types.gesture,hs.eventtap.event.types.scrollWheel},function(e)
   local f=e:getFlags()
-  if not M.enabled or M.winDown or f.alt or f.ctrl or f.shift or f.cmd or hs.eventtap.isSecureInputEnabled() then
-    M.threeFinger:reset();return false
+  if not M.enabled or f.alt or f.ctrl or f.shift or f.cmd or hs.eventtap.isSecureInputEnabled() or winIsDown() then
+    M.fourFinger:reset();return false
   end
   local now=hs.timer.absoluteTime()/1000000000
   if e:getType()==hs.eventtap.event.types.scrollWheel then
     local p=hs.eventtap.event.properties
     if e:getProperty(p.scrollWheelEventIsContinuous)~=1 then return false end
-    return M.threeFinger:consumeScroll(now,e:getProperty(p.scrollWheelEventMomentumPhase)~=0)
+    return M.fourFinger:consumeScroll(now,e:getProperty(p.scrollWheelEventMomentumPhase)~=0)
   end
   if e:getType(true)~=hs.eventtap.event.types.gesture then return false end
-  return M.threeFinger:process(e:getTouches(),now)
+  return M.fourFinger:process(e:getTouches(),now)
 end)
-if hs.accessibilityState() then M.threeFingerTap:start() end
+if hs.accessibilityState() then M.fourFingerTap:start() end
 -- Initial floating proportions are only applied to precisely identified windows.
 local sized={}
 M.windows=hs.window.filter.new(false)
@@ -220,7 +223,7 @@ M.windows:subscribe({hs.window.filter.windowCreated,hs.window.filter.windowTitle
   end)
 end)
 function M.health()
-  return {accessibility=hs.accessibilityState(),secureInput=hs.eventtap.isSecureInputEnabled(),scroll=M.scroll:isEnabled(),functionKeys=M.functionKeys:isEnabled(),threeFingerSwipe=M.threeFingerTap:isEnabled(),winSignal=M.winSignal:isEnabled(),winDown=M.winDown,hotkeyCount=#M.hotkeys,failedBindings=M.failedBindings,enabled=M.enabled,login=hs.autoLaunch()}
+  return {accessibility=hs.accessibilityState(),secureInput=hs.eventtap.isSecureInputEnabled(),scroll=M.scroll:isEnabled(),functionKeys=M.functionKeys:isEnabled(),fourFingerSwipe=M.fourFingerTap:isEnabled(),winSignal=M.winSignal:isEnabled(),winDown=winIsDown(),hotkeyCount=#M.hotkeys,failedBindings=M.failedBindings,enabled=M.enabled,login=hs.autoLaunch()}
 end
 function M.configureMonitors()
   local screens={}
